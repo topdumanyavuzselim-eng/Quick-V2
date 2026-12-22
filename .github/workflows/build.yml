@@ -6,6 +6,7 @@ on:
     paths:
       - "QuickClient-Source-Part1.zip"
       - "QuickClient-Source-Part2.zip"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
