@@ -1,0 +1,43 @@
+name: QuickClient Build (manual trigger)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+      - name: Verify and merge source archives
+        run: |
+          test -s QuickClient-Source-Part1.zip
+          test -s QuickClient-Source-Part2.zip
+          unzip -t QuickClient-Source-Part1.zip
+          unzip -t QuickClient-Source-Part2.zip
+          unzip -o QuickClient-Source-Part1.zip -d .
+          unzip -o QuickClient-Source-Part2.zip -d .
+          test -f build.gradle
+          test -f gradlew
+          chmod +x gradlew
+      - name: Build
+        run: ./gradlew build --no-daemon --stacktrace
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuickClient-build
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 14
